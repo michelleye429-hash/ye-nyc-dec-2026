@@ -199,7 +199,10 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-ra
 .stamp:focus-visible .stamp-inner { outline: 3px solid var(--gold); outline-offset: -4px; }
 .stamp .wd { font-size: .78rem; line-height: 1.1; font-weight: 700; }
 .stamp .num { font-family: var(--slab); font-weight: 600; font-size: 1.6rem; line-height: 1.05; }
-.stamp.ideas .num { font-family: var(--sans); font-weight: 700; font-size: .78rem; line-height: 1.1; }
+.stamp.ideas .num, .stamp.overview .num { font-family: var(--sans); font-weight: 700; font-size: .78rem; line-height: 1.1; }
+.stamp.overview .num { font-size: .72rem; }
+.stamp.ideas, .stamp.overview { background: #EBC96A; }
+.stamp.overview + .stamp.ideas, .stamp.ideas + .stamp { margin-left: .35rem; }
 .stamp[aria-current="page"] { background: var(--evergreen); color: #FFF5E4; transform: rotate(-4deg) translateY(-1px); }
 .stamp[aria-current="page"] .stamp-inner { border-color: rgba(255, 245, 228, .55); }
 .stamp.is-today:not([aria-current="page"]) .wd { color: #A81E2D; }
@@ -359,6 +362,7 @@ footer .sign { display: block; font-family: var(--script-font); font-size: 1.9re
 .ms-cancel { display: block; width: 100%; min-height: 48px; margin-top: .6rem; border: 0; background: transparent; color: var(--muted); font: 700 1rem var(--sans); cursor: pointer; }
 .info-list { display: grid; gap: 1rem; margin-top: 1.5rem; }
 .info-list .card h3 { margin: 0 0 .3rem; }
+.group .info-list { margin-top: 0; }
 .plain { list-style: none; margin: .3rem 0 0; padding: 0; }
 .plain li { margin: .25rem 0; color: var(--muted); font-size: 1rem; }
 .plain strong { font-weight: 400; color: inherit; }
@@ -564,11 +568,11 @@ const UI = {
   tagBeforeB: T("You Go", "须知"),
   bfTitle: T("Quick Breakfast Options", "快捷早餐选择"),
   bfIntro: T("Hotel breakfast is included. Here are quick grab-and-go options nearby, in case anyone wants to head out.", "酒店含早餐。如果有人想出去吃，这里有几家附近的快捷选择。"),
-  tagPlanA: T("To", "待办"),
-  tagPlanB: T("Plan", "规划"),
-  planScript: T("Still", "待办"),
-  planDate: T("To Plan", "事项"),
-  planIntro: T("Notes on what still needs to be planned. This page is temporary.", "还需要规划的事项备忘。这一页只是暂时的。"),
+  tagPlanA: T("Overview", "总览"),
+  tagPlanB: T("", ""),
+  planScript: T("Trip", "行程"),
+  planDate: T("Overview", "总览"),
+  planIntro: T("What is booked and what still needs to be booked. Booked times are not flexible.", "哪些已经订好，哪些还没订。已订好的时间不能改。"),
   addrTitle: T("Quick Links: Addresses", "常用地址"),
   hotelLabel: T("Your Hotel", "酒店"),
   aptLabel: T("Michelle’s Apartment", "晓雪的公寓"),
@@ -596,8 +600,8 @@ const DAYS = [
     { t: "11:00 AM", cat: "travel", title: T("Fly Out of SFO", "从旧金山 (SFO) 起飞") },
     { t: "7:30 PM", cat: "travel", title: T("Land at JFK", "抵达肯尼迪机场 (JFK)") },
     { t: "8:00 PM", cat: "travel", title: T("Uber to the Hotel and Settle In", "打车去酒店，办理入住"), name: "Residence Inn by Marriott, Midtown East", map: "Residence Inn by Marriott New York Manhattan/Midtown East, 148 E 48th St, New York, NY 10017" },
-    { t: "9:00 PM", cat: "food", title: T("Dinner at Giulietta", "Giulietta 意大利餐厅晚餐"), name: "Giulietta", map: "Giulietta 200 Park Ave New York",
-      note: T("No reservation made yet, since they charge for any changes. There seems to be plenty of availability on weekends.", "暂未订位：餐厅改期会收费，而且周末看起来空位很多。") }
+    { t: "9:00 PM", cat: "food", title: T("Dinner: Lindustry Pizza Delivered to the Hotel", "晚餐：Lindustry Pizza 披萨送到酒店"), name: "Lindustry Pizza",
+      note: T("Michelle orders pizza to the hotel, so everyone can eat and go straight to bed.", "晓雪订披萨送到酒店，大家吃完就可以直接休息。") }
   ]},
   { id: "dec-6", iso: "2026-12-06", wd: "Sun", wdZh: "周日", num: 6, items: [
     { t: "10:00 AM", cat: "sight", title: T("Central Park Zoo", "中央公园动物园"), name: "Central Park Zoo", map: "Central Park Zoo",
@@ -609,7 +613,9 @@ const DAYS = [
       note: T("Reservation made for 12:00 PM.", "已订好中午12:00的位子。"),
       desc: T("A lakeside restaurant in the park with views toward the Midtown skyline.", "公园里的湖边餐厅，可以眺望中城的天际线。") },
     { t: "1:15 PM", cat: "travel", title: T("Back to the Hotel", "回酒店"), name: "Residence Inn by Marriott, Midtown East", map: "Residence Inn by Marriott New York Manhattan/Midtown East, 148 E 48th St, New York, NY 10017", note: T("Rest and nap time for Evie.", "让爱文休息午睡。") },
-    { ...NAP, note: T("Around 1:30–3:00 PM, flexible", "大约下午1:30–3:00，可灵活调整") },
+    { t: "2:30 PM", cat: "food", title: T("49ers Game at Finnerty’s", "在 Finnerty’s 看49人队比赛"), name: "Finnerty’s", map: "Finnerty's 18 W 33rd St New York",
+      note: T("The 49ers play the Giants, with kickoff at 1:00 PM ET, so this catches the second half. Finnerty’s is a Bay Area bar in Koreatown, so call to check that it shows the game. Backup: Plug Uglies (295 3rd Ave), a popular 49ers bar.", "49人队对巨人队，东部时间下午1:00开球，所以这里是看下半场。Finnerty’s 是韩国城的湾区主题酒吧，请先打电话确认会播这场比赛。备选：Plug Uglies（295 3rd Ave），很受欢迎的49人队球迷酒吧。"),
+      maps: [["Plug Uglies", "Plug Uglies 295 3rd Ave New York"]] },
     { t: "3:00 PM", cat: "sight", solo: true, title: T("Times Square", "时代广场"), name: "Times Square", map: "Times Square, New York",
       note: T("Stops to hit: M&M’s World and the Disney Store. M&M’s World has restrooms.", "推荐逛：M&M’s World 和 Disney Store。M&M’s World 里有洗手间。") },
     { t: "4:45 PM", cat: "food", title: T("Dinner: Carmine’s or Mountain House", "晚餐：Carmine’s 或 Mountain House"),
@@ -618,7 +624,10 @@ const DAYS = [
       maps: [["Carmine’s", "Carmine's 44th Street New York"], ["Mountain House", "Mountain House 353 W 46th St New York"]] },
     { t: "6:30 PM", cat: "show", title: T("The Lion King", "《狮子王》音乐剧"), name: "The Lion King · Minskoff Theatre", map: "Minskoff Theatre, 200 W 45th St, New York",
       note: T("Minskoff Theatre, 200 W 45th St. Runs about 2½ hours.", "Minskoff Theatre，西45街200号。演出约2.5小时。"),
-      links: [["show", "https://broadwaydirect.com/show/the-lion-king/"]] }
+      links: [["show", "https://broadwaydirect.com/show/the-lion-king/"]] },
+    { t: "7:00 PM", cat: "show", title: T("Radio City Christmas Spectacular (Parents)", "无线电城圣诞盛会（爸妈）"), name: "Radio City Christmas Spectacular", map: "Radio City Music Hall",
+      note: T("The Rockettes, at Radio City Music Hall. The rest of the group sees The Lion King.", "火箭女郎表演，在无线电城音乐厅。其他人去看 The Lion King。"),
+      links: [["show", "https://www.rockettes.com"]] },
   ]},
   { id: "dec-7", iso: "2026-12-07", wd: "Mon", wdZh: "周一", num: 7, note: T("Angelina’s working day", "Angelina 今天要上班"), items: [
     { t: "9:00 AM", cat: "sight", title: T("St. Patrick’s Cathedral", "圣帕特里克大教堂"), name: "St. Patrick’s Cathedral", map: "St. Patrick's Cathedral, 5th Ave, New York, NY 10022",
@@ -663,11 +672,8 @@ const DAYS = [
     { t: "1:15 PM", cat: "travel", title: T("Back to the Hotel", "回酒店"), name: "Residence Inn by Marriott, Midtown East", map: "Residence Inn by Marriott New York Manhattan/Midtown East, 148 E 48th St, New York, NY 10017",
       note: T("Rest and nap time for Evie.", "让爱文休息午睡。") },
     NAP,
-    { t: "2:00 PM", cat: "show", title: T("Radio City Christmas Spectacular", "无线电城圣诞盛会"), name: "Radio City Christmas Spectacular", map: "Radio City Music Hall",
-      note: T("The Rockettes, at Radio City Music Hall.", "火箭女郎表演，在无线电城音乐厅。"),
-      links: [["show", "https://www.rockettes.com"]] },
     { t: "3:30 PM", cat: "sight", title: T("FAO Schwarz and the LEGO Store", "FAO Schwarz 与乐高商店"), name: "FAO Schwarz & LEGO Store", map: "FAO Schwarz, 30 Rockefeller Plaza, New York, NY 10112",
-      note: T("Warm, indoor stops right by Radio City.", "就在 Radio City 旁边，在室内取暖逛逛。") },
+      note: T("Warm, indoor stops right in Rockefeller Center.", "就在 Rockefeller Center，在室内取暖逛逛。") },
     { t: "4:45 PM", cat: "sight", title: T("Rockefeller Center Tree", "洛克菲勒中心圣诞树"), name: "Rockefeller Center Christmas Tree", map: "Rockefeller Center Christmas Tree",
       note: T("The tree and the rink at dusk.", "黄昏时分的圣诞树和溜冰场。"),
       links: [["site", "https://www.rockefellercenter.com"]] },
@@ -729,6 +735,10 @@ const IDEAS = [
       note: T("In the Flatiron area. Thursday is full now, so it could fit another day.", "位于 Flatiron 一带。周四已经排满，可以另找一天去。") },
     { name: "Time Out Market Rooftop", zh: "Time Out Market 屋顶", map: "Time Out Market New York, 55 Water St, Brooklyn, NY 11201",
       note: T("In DUMBO, with rooftop views of the Brooklyn Bridge, the Manhattan Bridge and the skyline. Open until 10 PM on weekdays. Check the rooftop’s age policy and winter hours first.", "位于 DUMBO，屋顶可以看到 Brooklyn Bridge、Manhattan Bridge 和天际线。工作日营业到晚上10点。去之前请先确认屋顶的年龄限制和冬季开放时间。") },
+    { name: "Classic Harbor Line Cocoa and Carols Cruise", zh: "Classic Harbor Line 热可可与圣诞颂歌游船", map: "Chelsea Piers Pier 62, New York, NY 10011",
+      note: T("A holiday cruise of about 1.5 hours with carols and hot cocoa, leaving from Pier 62 at Chelsea Piers, near Michelle’s apartment. The boat has a heated indoor cabin. Tickets run about $98 to $132, and child tickets are on the earlier sailings. Book ahead and check the 2026 dates.", "约1.5小时的圣诞游船，有圣诞颂歌和热可可，从 Chelsea Piers 的 Pier 62 出发，离晓雪的公寓很近。船上有暖气舱。票价约$98到$132，较早的班次有儿童票。请提前订票，并确认2026年的日期。") },
+    { name: "Lotte New York Palace", zh: "乐天纽约皇宫酒店", map: "Lotte New York Palace, 455 Madison Ave, New York, NY 10022",
+      note: T("A hotel with a Christmas tree in its courtyard, on Madison Ave near St. Patrick’s Cathedral and a short walk from the hotel. I couldn’t confirm the 2026 tree or its hours, so check before going.", "酒店庭院里有一棵圣诞树，位于 Madison Ave，靠近 St. Patrick’s Cathedral，离你们的酒店不远。我没能确认2026年的圣诞树和开放时间，去之前请先确认。") },
     { name: "Flatiron Building", zh: "熨斗大厦", map: "Flatiron Building, New York" },
     { name: "The Plaza Hotel", zh: "广场酒店", map: "The Plaza Hotel New York",
       note: T("You can only go inside before 8 AM, so it’s best seen from the outside.", "只有早上8点前才能进入，所以更适合在外面看看。") },
@@ -743,6 +753,9 @@ const IDEAS = [
     { name: "Rolf’s", zh: "Rolf’s 德国餐厅", map: "Rolf's Bar & Restaurant New York",
       note: T("For drinks after lunch or dinner.", "适合午饭或晚饭后去喝一杯。"),
       desc: T("A German restaurant famous for its over-the-top Christmas decorations.", "以满屋圣诞装饰闻名的德国餐厅。") },
+    { name: "Frosty’s Christmas Bar", zh: "Frosty’s 圣诞酒吧", map: "Frosty's Christmas Bar 220 W 44th St, New York, NY 10036",
+      note: T("In Times Square, near the theater district. Tickets are recommended, and I couldn’t confirm the 2026 dates or whether kids are allowed, so check before going.", "位于时代广场，靠近剧院区。建议提前买票。我没能确认2026年的营业日期和是否允许带小孩，去之前请先确认。"),
+      desc: T("A holiday pop-up bar with festive cocktails, Christmas decorations and a photo spot.", "圣诞主题的快闪酒吧，有节日鸡尾酒、圣诞装饰和拍照区。") },
     { name: "Pete’s Tavern", zh: "Pete’s Tavern 酒馆", map: "Pete's Tavern New York",
       desc: T("A historic tavern with festive holiday decorations, serving Italian-American comfort food.", "历史悠久、圣诞气氛浓厚的老酒馆，供应意式美式家常菜。") },
     { name: "Rosemary’s", zh: "Rosemary’s 意大利餐厅", map: "Rosemary's Midtown 825 3rd Ave, New York, NY 10022",
@@ -836,33 +849,41 @@ function tagTile(id, aKey, bKey, current, cls) {
 }
 
 const PLAN = [
-  { color: "var(--c-food)", mark: "todo", title: T("Dinners Still to Plan", "还没定的晚餐"), items: [
-    T("Wed Dec 9: Dinner is still to be decided, somewhere near Dyker Heights in Brooklyn.", "12月9日（周三）：晚餐还没定，要在布鲁克林 Dyker Heights 附近找一家。"),
+  { title: T("Restaurants", "餐厅"), cards: [
+    { color: "var(--c-travel)", mark: "done", title: T("Booked", "已订好"), items: [
+      T("Sun Dec 6, 12:00 PM: Central Park Boathouse lunch.", "12月6日（周日）中午12:00：Central Park Boathouse 午餐。"),
+      T("Sun Dec 6, 4:45 PM or 5:00 PM: Dinner is booked at both Carmine’s (4:45) and Mountain House (5:00). Keep both for now, and cancel one later.", "12月6日（周日）下午4:45或5:00：Carmine’s（4:45）和 Mountain House（5:00）都已订好。暂时两个都留着，之后取消一个。"),
+      T("Mon Dec 7, 6:00 PM: Fish Cheeks dinner.", "12月7日（周一）下午6:00：Fish Cheeks 晚餐。"),
+      T("Tue Dec 8, 12:15 PM: Ci Siamo lunch.", "12月8日（周二）中午12:15：Ci Siamo 午餐。"),
+      T("Wed Dec 9, 12:30 PM: La Grande Boucherie lunch.", "12月9日（周三）中午12:30：La Grande Boucherie 午餐。"),
+      T("Thu Dec 10, 5:15 PM: Her Name Is Han dinner.", "12月10日（周四）下午5:15：Her Name Is Han 晚餐。")
+    ]},
+    { color: "var(--c-food)", mark: "todo", title: T("Not Booked Yet", "还没订"), items: [
+      T("Sat Dec 5: Order Lindustry Pizza for delivery to the hotel.", "12月5日（周六）：订 Lindustry Pizza 送到酒店。"),
+      T("Mon Dec 7: Lunch at Toro Loco is tentative. Confirm it or choose another place.", "12月7日（周一）：Toro Loco 的午餐是暂定的，请确认或另选一家。"),
+      T("Wed Dec 9: Dinner is still to be decided, somewhere near Dyker Heights in Brooklyn.", "12月9日（周三）：晚餐还没定，要在布鲁克林 Dyker Heights 附近找一家。")
+    ]}
   ]},
-  { color: "var(--c-show)", mark: "todo", title: T("Not Confirmed Yet", "尚未确认"), items: [
-    T("Sat Dec 5: Giulietta at 9:00 PM has no reservation yet. They charge for changes, but weekends seem to have plenty of availability.", "12月5日（周六）：晚上9:00的 Giulietta 还没订位。他们改期会收费，不过周末看起来空位很多。"),
-    T("Sun Dec 6: Buy tickets for The Lion King at 6:30 PM.", "12月6日（周日）：购买下午6:30 The Lion King 的票。"),
-    T("Mon Dec 7: Lunch at Toro Loco is tentative. Confirm it or choose another place.", "12月7日（周一）：Toro Loco 的午餐是暂定的，请确认或另选一家。"),
-    T("Tue Dec 8: Buy tickets for the Rockettes show at 2:00 PM.", "12月8日（周二）：购买下午2:00 Rockettes 演出的票。"),
-    T("Thu Dec 10: Reserve Macy’s Santaland for around 3:00 PM. Reservations are free and open about a week ahead (around Dec 3).", "12月10日（周四）：预约下午3:00左右的 Macy’s Santaland。预约免费，大约提前一周开放（约12月3日）。"),
-    T("Thu Dec 10: Buy tickets for SUMMIT One Vanderbilt at 11:30 AM.", "12月10日（周四）：购买上午11:30 SUMMIT One Vanderbilt 的门票。")
-  ]},
-  { color: "var(--c-sight)", mark: "todo", title: T("Decisions and Questions", "待定事项"), items: [
-    T("Who stays with Evie while others go to the Statue of Liberty (Mon) and the Rockettes (Tue)?", "周一去 Statue of Liberty、周二看 Rockettes 演出时，谁留下来陪爱文？"),
-    T("The Statue of Liberty tickets are for 5, but 6 adults are traveling. Confirm who is going.", "Statue of Liberty 的票是5张，但一共有6位成人。请确认谁去。"),
-    T("The Natural History Museum is parked in More Ideas. Pick a day for it, since it’s the main stop for Evie.", "American Museum of Natural History 暂时放在“更多推荐”里。它是爱文最想去的地方，请选一天安排。"),
-    T("Adells in More Ideas still needs to be identified.", "“更多推荐”里的 Adells 还需要确认是哪家餐厅。")
-  ]},
-  { color: "var(--c-travel)", mark: "done", title: T("Already Confirmed", "已确认"), items: [
-    T("Sun Dec 6: Reservation made at Central Park Boathouse for 12:00 PM.", "12月6日（周日）：已订好中午12:00的 Central Park Boathouse。"),
-    T("Sun Dec 6: Dinner is booked at both Carmine’s (4:45 PM) and Mountain House (5:00 PM). Keep both for now, and cancel one later.", "12月6日（周日）：Carmine’s（下午4:45）和 Mountain House（下午5:00）都已订好。暂时两个都留着，之后取消一个。"),
-    T("Mon Dec 7: Statue of Liberty Pedestal Reserve for 5. Ferry departs at 2:00 PM.", "12月7日（周一）：Statue of Liberty 底座预约票5张，下午2:00开船。"),
-    T("Mon Dec 7: Reservation made at Fish Cheeks for 6:00 PM.", "12月7日（周一）：已订好下午6:00的 Fish Cheeks。"),
-    T("Tue Dec 8: Lunch reservation at Ci Siamo for 12:15 PM.", "12月8日（周二）：已订好中午12:15的 Ci Siamo 午餐。"),
-    T("Wed Dec 9: Reservation made at La Grande Boucherie for 12:30 PM.", "12月9日（周三）：已订好中午12:30的 La Grande Boucherie。"),
-    T("Thu Dec 10: Reservation made at Her Name Is Han for 5:15 PM.", "12月10日（周四）：已订好下午5:15的 Her Name Is Han。")
+  { title: T("Activities", "活动"), cards: [
+    { color: "var(--c-travel)", mark: "done", title: T("Booked", "已订好"), items: [
+      T("Mon Dec 7, 2:00 PM: Statue of Liberty Pedestal Reserve for 5. Check in by 1:30 PM.", "12月7日（周一）下午2:00：Statue of Liberty 底座预约票5张，请在1:30前办理入场检查。")
+    ]},
+    { color: "var(--c-show)", mark: "todo", title: T("Not Booked Yet", "还没订"), items: [
+      T("Sun Dec 6: Buy tickets for The Lion King at 6:30 PM.", "12月6日（周日）：购买下午6:30 The Lion King 的票。"),
+      T("Sun Dec 6: Buy Rockettes tickets for your parents at 7:00 PM.", "12月6日（周日）：为爸妈购买下午7:00 Rockettes 演出的票。"),
+      T("Thu Dec 10: Buy tickets for SUMMIT One Vanderbilt at 11:30 AM.", "12月10日（周四）：购买上午11:30 SUMMIT One Vanderbilt 的门票。"),
+      T("Thu Dec 10: Reserve Macy’s Santaland for around 3:00 PM. Reservations are free and open about a week ahead (around Dec 3).", "12月10日（周四）：预约下午3:00左右的 Macy’s Santaland。预约免费，大约提前一周开放（约12月3日）。")
+    ]}
   ]}
 ];
+
+function planGroup(g) {
+  return `
+    <section class="group">
+      <h3 class="group-title">${esc(tr(g.title))}</h3>
+      <div class="info-list">${g.cards.map(planCard).join("")}</div>
+    </section>`;
+}
 
 function planCard(t) {
   return `
@@ -878,7 +899,7 @@ function renderPlan() {
       <h2><span class="script">${esc(tr(UI.planScript))}</span><span class="date">${esc(tr(UI.planDate))}</span></h2>
       <p class="intro">${esc(tr(UI.planIntro))}</p>
     </div>
-    <div class="info-list">${PLAN.map(planCard).join("")}</div>`;
+    <div class="plan-groups">${PLAN.map(planGroup).join("")}</div>`;
 }
 
 function noteTile(current) {
@@ -890,16 +911,20 @@ function noteTile(current) {
 }
 
 function renderTiles(current) {
-  const html = tagTile("info", "tagBeforeA", "tagBeforeB", current, "luggage") + DAYS.map(d => {
+  const special = (id, cls, top, bottom) => `
+    <a class="stamp ${cls}" href="#${id}" ${current === id ? 'aria-current="page"' : ""} aria-label="${esc(top + " " + bottom)}">
+      <span class="stamp-inner"><span class="wd">${esc(top)}</span><span class="num">${esc(bottom)}</span></span>
+    </a>`;
+  const html = tagTile("info", "tagBeforeA", "tagBeforeB", current, "luggage")
+    + special("plan", "overview", tr(UI.planScript), tr(UI.planDate))
+    + special("ideas", "ideas", tr(UI.more), tr(UI.ideas))
+    + DAYS.map(d => {
     const today = d.id === todayId, L = dayLabels(d);
     return `
     <a class="stamp${today ? " is-today" : ""}" href="#${d.id}" ${d.id === current ? 'aria-current="page"' : ""} aria-label="${esc(L.script + ", " + L.date)}${today ? ", " + esc(tr(UI.today)) : ""}">
       <span class="stamp-inner"><span class="wd">${today ? esc(tr(UI.today)) : esc(L.wd)}</span><span class="num">${d.num}</span></span>
     </a>`;
-  }).join("") + `
-    <a class="stamp ideas" href="#ideas" ${current === "ideas" ? 'aria-current="page"' : ""} aria-label="${esc(tr(UI.more) + " " + tr(UI.ideas))}">
-      <span class="stamp-inner"><span class="wd">${esc(tr(UI.more))}</span><span class="num">${esc(tr(UI.ideas))}</span></span>
-    </a>` + noteTile(current);
+  }).join("");
   document.getElementById("tiles").innerHTML = html;
   const active = document.querySelector('.stamp[aria-current="page"], .tagtile[aria-current="page"], .notetile[aria-current="page"]');
   if (active) active.scrollIntoView({ block: "nearest", inline: "center" });
@@ -1072,7 +1097,7 @@ function renderInfo() {
     </div>`;
 }
 
-const ORDER = ["info"].concat(DAYS.map(d => d.id), ["ideas", "plan"]);
+const ORDER = ["info", "plan", "ideas"].concat(DAYS.map(d => d.id));
   // Keep the home-screen icon and name identical on every page, so saving from any day works.
   const HOME_ICON = (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || "";
   function ensureHomeIcon() {
